@@ -1,0 +1,141 @@
+========================================
+DOCKER – FICHE COMMANDES (BACKEND CORE)
+========================================
+
+------------------------------------------------
+1) COMMANDES DE BASE
+------------------------------------------------
+
+# Lister les containers en cours
+docker ps
+
+# Lister TOUS les containers (actifs + arrêtés)
+docker ps -a
+
+# Lister les images Docker
+docker images
+
+# Lister les volumes
+docker volume ls
+
+# Lister les réseaux
+docker network ls
+
+
+------------------------------------------------
+2) DOCKER COMPOSE – DÉMARRAGE / ARRÊT
+------------------------------------------------
+
+# Démarrer les services (mode normal)
+docker-compose up
+
+# Démarrer avec rebuild des images
+docker-compose up --build
+
+# Démarrer en arrière-plan
+docker-compose up -d
+
+# Arrêter les services
+docker-compose down
+
+# Arrêter + supprimer volumes (RESET DB)
+docker-compose down -v
+
+# Rebuild COMPLET sans cache
+docker-compose build --no-cache
+
+
+------------------------------------------------
+3) DEBUG & LOGS
+------------------------------------------------
+
+# Voir les logs de tous les services
+docker-compose logs
+
+# Logs en temps réel
+docker-compose logs -f
+
+# Logs d’un service précis
+docker-compose logs api
+docker-compose logs db
+
+# Entrer dans un container (shell)
+docker exec -it backend_core_api sh
+docker exec -it backend_core_db psql -U postgres -d backend_core
+
+
+------------------------------------------------
+4) PRISMA DANS DOCKER
+------------------------------------------------
+
+# Générer le client Prisma (si besoin)
+docker exec -it backend_core_api npx prisma generate
+
+# Appliquer les migrations
+docker exec -it backend_core_api npx prisma migrate deploy
+
+# Ouvrir Prisma Studio
+docker exec -it backend_core_api npx prisma studio
+
+# Reset complet de la DB (ATTENTION)
+docker exec -it backend_core_api npx prisma migrate reset
+
+
+------------------------------------------------
+5) NETTOYAGE DOCKER (MAINTENANCE)
+------------------------------------------------
+
+# Supprimer les containers arrêtés
+docker container prune
+
+# Supprimer les images inutilisées
+docker image prune
+
+# Supprimer les volumes inutilisés
+docker volume prune
+
+# Supprimer TOUT (dangereux)
+docker system prune -a --volumes
+
+
+------------------------------------------------
+6) WORKFLOW RECOMMANDÉ (BACKEND CORE)
+------------------------------------------------
+
+# Premier lancement
+docker-compose up --build
+
+# Lancer normalement ensuite
+docker-compose up -d
+
+# Stopper le projet
+docker-compose down
+
+# Repartir de zéro (DB comprise)
+docker-compose down -v
+docker-compose up --build
+
+
+------------------------------------------------
+7) PORTS & ACCÈS
+------------------------------------------------
+
+API        → http://localhost:3000
+Swagger    → http://localhost:3000/api/docs
+Postgres   → accessible uniquement dans Docker (db:5432)
+
+
+------------------------------------------------
+8) RÈGLES D’OR
+------------------------------------------------
+
+- Ne JAMAIS utiliser localhost dans Docker pour la DB
+- Toujours utiliser le nom du service (db)
+- Dockerfile et docker-compose à la racine
+- .env différent pour local / docker / prod
+- Prisma generate TOUJOURS au build
+
+
+========================================
+FIN DE LA FICHE DOCKER
+========================================
